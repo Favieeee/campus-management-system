@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <title>Student login - CampusConnect</title>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar}"></header>
+<main class="container narrow">
+  <div class="panel">
+    <h1>Student login</h1>
+    <p class="muted">Log in to RSVP and see your dashboard.</p>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+    <form th:action="@{/login}" method="post">
+      <label>Email <input type="email" name="email" required></label>
+      <label>Password <input type="password" name="password" required></label>
+      <button type="submit" class="btn btn-primary full">Log in</button>
+    </form>
+    <p class="muted center">New here? <a th:href="@{/register}">Create an account</a></p>
+    <p class="muted center">Are you an administrator? <a th:href="@{/admin/login}">Admin login</a></p>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <title>CampusConnect - Events</title>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar}"></header>
+
+<!-- One form (method=get) holds the search box AND the filters, so they work together. -->
+<form method="get" th:action="@{/}">
+  <section class="hero">
+    <div class="container">
+      <h1>Find what's happening on campus</h1>
+      <p>Browse upcoming events, RSVP in one click and keep track of your plans.</p>
+      <div class="search-bar">
+        <input type="text" name="q" th:value="${q}" placeholder="Search by event title, category or location">
+        <button type="submit" class="btn btn-accent">Search</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="container" style="padding-bottom: 0;">
+    <div class="chips">
+      <!-- th:each repeats this link once for every category -->
+      <a class="chip" th:each="c : ${categories}" th:text="${c.name}"
+         th:href="@{/(category=${c.name})}" th:classappend="${c.name == category} ? 'active'"></a>
+    </div>
+    <div class="filters">
+      <label>Category
+        <select name="category">
+          <option value="">All categories</option>
+          <option th:each="c : ${categories}" th:value="${c.name}" th:text="${c.name}" th:selected="${c.name == category}"></option>
+        </select>
+      </label>
+      <label>Date
+        <input type="date" name="date" th:value="${date}">
+      </label>
+      <label>Show
+        <select name="when">
+          <option value="upcoming" th:selected="${when == 'upcoming'}">Upcoming only</option>
+          <option value="all" th:selected="${when == 'all'}">All events</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary">Apply filters</button>
+      <a th:href="@{/}" class="btn btn-light">Clear filters</a>
+    </div>
+  </div>
+</form>
+
+<main class="container">
+  <th:block th:replace="~{fragments :: messages}"></th:block>
+  <h2 th:text="${events.size() == 1 ? '1 event found' : events.size() + ' events found'}">Events</h2>
+
+  <div class="grid">
+    <div class="card" th:each="event : ${events}">
+      <span class="badge" th:classappend="${event.category.name}" th:text="${event.category.name}"></span>
+      <h3 th:text="${event.title}"></h3>
+      <div class="meta">
+        <span th:text="${#temporals.format(event.eventDate, 'd MMM yyyy')}"></span> at
+        <span th:text="${#temporals.format(event.eventTime, 'h:mm a')}"></span><br>
+        <span th:text="${event.location}"></span>
+      </div>
+      <div class="desc" th:text="${#strings.abbreviate(event.description, 100)}"></div>
+      <div class="card-footer">
+        <span class="attending"><span th:text="${event.attendees}"></span> attending<span th:if="${event.past}"> &middot; past event</span></span>
+        <a class="btn btn-primary btn-small" th:href="@{/events/{id}(id=${event.id})}">View event</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state: only shown when the list is empty -->
+  <div class="empty" th:if="${events.isEmpty()}">
+    <h3>No events found</h3>
+    <p>Try a different search or clear the filters.</p>
+  </div>
+</main>
+
+<footer class="footer">CampusConnect &copy; 2026 - a student project</footer>
+</body>
+</html>

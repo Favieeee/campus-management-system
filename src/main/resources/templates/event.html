@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <title>Event details - CampusConnect</title>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar}"></header>
+<main class="container narrow-wide">
+  <a th:href="@{/}" class="back-link">&larr; Back to all events</a>
+  <th:block th:replace="~{fragments :: messages}"></th:block>
+
+  <article class="panel">
+    <span class="badge" th:classappend="${event.category.name}" th:text="${event.category.name}"></span>
+    <h1 class="detail-title" th:text="${event.title}"></h1>
+    <ul class="detail-list">
+      <li><span>Date</span><strong th:text="${#temporals.format(event.eventDate, 'd MMM yyyy')}"></strong></li>
+      <li><span>Time</span><strong th:text="${#temporals.format(event.eventTime, 'h:mm a')}"></strong></li>
+      <li><span>Location</span><strong th:text="${event.location}"></strong></li>
+      <li><span>Organizer</span><strong th:text="${event.organizer.name}"></strong></li>
+      <li><span>Attendees</span>
+        <strong th:text="${event.maxAttendees != null ? event.attendees + ' of ' + event.maxAttendees : event.attendees}"></strong></li>
+    </ul>
+    <h3>About this event</h3>
+    <p th:text="${event.description}"></p>
+
+    <!-- Which RSVP button to show depends on who is looking at the page -->
+    <div class="rsvp-row">
+      <a th:if="${currentUser == null}" th:href="@{/login}" class="btn btn-primary">Log in to RSVP</a>
+      <span th:if="${currentUser != null and currentUser.role == 'admin'}" class="muted">
+        You are logged in as admin. Students RSVP from their own accounts.</span>
+
+      <th:block th:if="${currentUser != null and currentUser.role == 'student'}">
+        <th:block th:if="${hasRsvp}">
+          <button class="btn btn-success" type="button" disabled>&#10003; RSVP CONFIRMED</button>
+          <form th:action="@{/events/{id}/cancel(id=${event.id})}" method="post">
+            <input type="hidden" name="from" value="event">
+            <button type="submit" class="btn btn-danger">Cancel RSVP</button>
+          </form>
+        </th:block>
+        <span th:if="${not hasRsvp and event.past}" class="muted">This event has already happened.</span>
+        <button th:if="${not hasRsvp and not event.past and event.full}" class="btn btn-light" type="button" disabled>Event full</button>
+        <form th:if="${not hasRsvp and not event.past and not event.full}" th:action="@{/events/{id}/rsvp(id=${event.id})}" method="post">
+          <button type="submit" class="btn btn-primary">RSVP TO EVENT</button>
+        </form>
+      </th:block>
+    </div>
+  </article>
+</main>
+</body>
+</html>

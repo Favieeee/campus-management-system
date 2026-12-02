@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Navbar: every page pulls this in with th:replace, so we write it only once. -->
+<header class="navbar" th:fragment="navbar">
+  <div class="nav-inner">
+    <a th:href="@{/}" class="logo">Campus<span>Connect</span></a>
+    <button class="menu-toggle" type="button"
+            onclick="document.getElementById('nav-links').classList.toggle('open')">Menu</button>
+    <nav class="nav-links" id="nav-links">
+      <a th:href="@{/}">Events</a>
+      <th:block th:if="${currentUser == null}">
+        <a th:href="@{/login}">Login</a>
+        <a th:href="@{/register}" class="nav-cta">Register</a>
+      </th:block>
+      <a th:if="${currentUser != null and currentUser.role == 'student'}" th:href="@{/dashboard}">My dashboard</a>
+      <a th:if="${currentUser != null and currentUser.role == 'admin'}" th:href="@{/admin}">Admin dashboard</a>
+      <form th:if="${currentUser != null}" th:action="@{/logout}" method="post">
+        <button type="submit" class="link-btn">Logout</button>
+      </form>
+    </nav>
+  </div>
+</header>
+
+<!-- Green success / red error boxes. The controller sets "success" or "error". -->
+<th:block th:fragment="messages">
+  <div class="message success" th:if="${success}" th:text="${success}"></div>
+  <div class="message error" th:if="${error}" th:text="${error}"></div>
+</th:block>
+
+</body>
+</html>

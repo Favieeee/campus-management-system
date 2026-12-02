@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <title>Admin dashboard - CampusConnect</title>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar}"></header>
+<main class="container">
+  <div class="section-head">
+    <h1>Admin dashboard</h1>
+    <a th:href="@{/admin/events/new}" class="btn btn-primary">+ New event</a>
+  </div>
+  <th:block th:replace="~{fragments :: messages}"></th:block>
+
+  <div class="stats four">
+    <div class="stat"><span class="stat-number" th:text="${totalEvents}">0</span><span>Total events</span></div>
+    <div class="stat"><span class="stat-number" th:text="${totalStudents}">0</span><span>Total students</span></div>
+    <div class="stat"><span class="stat-number" th:text="${totalRsvps}">0</span><span>Total RSVPs</span></div>
+    <div class="stat"><span class="stat-number" th:text="${upcomingEvents}">0</span><span>Upcoming events</span></div>
+  </div>
+
+  <h2>All events</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Event</th><th>Date</th><th>Attendees</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr th:each="event : ${events}">
+          <td><strong th:text="${event.title}"></strong><br><span class="muted" th:text="${event.category.name}"></span></td>
+          <td th:text="${#temporals.format(event.eventDate, 'd MMM yyyy')}"></td>
+          <td><span th:text="${event.attendees}"></span><span th:if="${event.maxAttendees != null}" th:text="' / ' + ${event.maxAttendees}"></span></td>
+          <td>
+            <div class="item-actions">
+              <a class="btn btn-light btn-small" th:href="@{/admin(attendees=${event.id})}">View</a>
+              <a class="btn btn-light btn-small" th:href="@{/admin/events/{id}/edit(id=${event.id})}">Edit</a>
+              <!-- confirm() asks "are you sure?" before the form is sent -->
+              <form th:action="@{/admin/events/{id}/delete(id=${event.id})}" method="post"
+                    onsubmit="return confirm('Delete this event? Its RSVPs will be deleted too.')">
+                <button type="submit" class="btn btn-danger btn-small">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Attendee list: only shown when the URL has ?attendees=ID -->
+  <section class="panel" th:if="${selected != null}">
+    <div class="section-head">
+      <h2 th:text="'Attendees: ' + ${selected.title}"></h2>
+      <a th:href="@{/admin}" class="btn btn-light">Close</a>
+    </div>
+    <p class="muted" th:text="'Total attendees: ' + ${attendees.size()}"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student name</th><th>Student ID</th><th>Email</th><th>RSVP status</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${attendees}">
+            <td th:text="${r.user.name}"></td>
+            <td th:text="${r.user.studentId}"></td>
+            <td th:text="${r.user.email}"></td>
+            <td><span class="badge confirmed" th:text="${r.status}"></span></td>
+          </tr>
+          <tr th:if="${attendees.isEmpty()}"><td colspan="4" class="muted">No one has RSVP'd yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

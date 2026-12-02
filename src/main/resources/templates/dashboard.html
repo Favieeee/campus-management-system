@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <title>My dashboard - CampusConnect</title>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar}"></header>
+<main class="container">
+  <h1>Welcome, <span th:text="${firstName}"></span> &#128075;</h1>
+  <th:block th:replace="~{fragments :: messages}"></th:block>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-number" th:text="${available}">0</span><span>Events available</span></div>
+    <div class="stat"><span class="stat-number" th:text="${myEvents.size()}">0</span><span>My RSVPs</span></div>
+    <div class="stat"><span class="stat-number" th:text="${upcoming}">0</span><span>Upcoming</span></div>
+  </div>
+
+  <div class="section-head">
+    <h2>My events</h2>
+    <a th:href="@{/}" class="btn btn-light">Browse more events</a>
+  </div>
+
+  <div class="list">
+    <div class="list-item" th:each="event : ${myEvents}">
+      <div>
+        <h3 th:text="${event.title}"></h3>
+        <div class="muted">
+          <span th:text="${#temporals.format(event.eventDate, 'd MMM yyyy')}"></span> at
+          <span th:text="${#temporals.format(event.eventTime, 'h:mm a')}"></span> &middot;
+          <span th:text="${event.location}"></span>
+        </div>
+        <span class="badge" th:classappend="${event.past} ? 'past' : 'confirmed'"
+              th:text="${event.past} ? 'Past event' : 'RSVP confirmed'"></span>
+      </div>
+      <div class="item-actions">
+        <a class="btn btn-light btn-small" th:href="@{/events/{id}(id=${event.id})}">View event</a>
+        <form th:action="@{/events/{id}/cancel(id=${event.id})}" method="post">
+          <input type="hidden" name="from" value="dashboard">
+          <button type="submit" class="btn btn-danger btn-small">Cancel RSVP</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty" th:if="${myEvents.isEmpty()}">
+    <h3>You haven't RSVP'd to anything yet</h3>
+    <p>Find an event you like and press RSVP.</p>
+    <a th:href="@{/}" class="btn btn-primary">Browse events</a>
+  </div>
+</main>
+</body>
+</html>

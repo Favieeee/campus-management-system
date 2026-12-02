@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <title>Event form - CampusConnect</title>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar}"></header>
+<main class="container narrow-wide">
+  <a th:href="@{/admin}" class="back-link">&larr; Back to admin dashboard</a>
+  <div class="panel">
+    <h1 th:text="${event.id == null} ? 'New event' : 'Edit event'">Event</h1>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+
+    <form th:action="@{/admin/events/save}" method="post">
+      <input type="hidden" name="id" th:value="${event.id}">
+      <label>Event title <input type="text" name="title" th:value="${event.title}" required></label>
+      <div class="two-col">
+        <label>Category
+          <select name="category.id" required>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${event.category != null and event.category.id == c.id}"></option>
+          </select>
+        </label>
+        <label>Maximum attendees (optional)
+          <input type="number" name="maxAttendees" min="1" th:value="${event.maxAttendees}">
+        </label>
+      </div>
+      <div class="two-col">
+        <label>Date <input type="date" name="eventDate" th:value="${event.eventDate}" required></label>
+        <label>Time <input type="time" name="eventTime" th:value="${event.eventTime}" required></label>
+      </div>
+      <label>Location <input type="text" name="location" th:value="${event.location}" required></label>
+      <label>Organizer <input type="text" name="organizer.name" th:value="${event.organizer?.name}" required></label>
+      <label>Description <textarea name="description" rows="4" th:text="${event.description}" required></textarea></label>
+      <div class="form-buttons">
+        <a th:href="@{/admin}" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save event</button>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>
